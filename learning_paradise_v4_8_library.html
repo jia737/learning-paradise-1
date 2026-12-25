@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Learning Paradise · 图书馆</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#f8eff7,#eeedff);font-family:"Segoe UI",system-ui,sans-serif;color:#584b66}header{text-align:center;padding:22px 15px 10px}h1{margin:0;font-size:clamp(24px,5vw,34px)}header p{color:#93819b;margin:7px}main{max-width:1050px;margin:auto;padding:12px 15px 35px}.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.bar a{color:#8d70a0;text-decoration:none;font-weight:700}.layout{display:grid;grid-template-columns:250px 1fr;gap:14px;margin-top:14px}.card{background:#ffffffd9;border:1px solid white;border-radius:21px;padding:16px;box-shadow:0 8px 24px #907b9a12}.card h2{font-size:17px;margin:0 0 12px}button,input,select,textarea{font:inherit}button{border:0;border-radius:12px;padding:10px 13px;background:#e9ddf3;color:#584b66;font-weight:700;cursor:pointer}button.primary{background:#d9c6eb}button.danger{background:#fae5e8;color:#945b6a}input,select,textarea{width:100%;border:1px solid #eadfed;border-radius:12px;padding:11px;background:#fff;color:#584b66;outline:none}textarea{min-height:130px;resize:vertical}.subjects{display:grid;gap:7px}.subjects button{text-align:left;background:#faf5fb}.subjects button.active{background:#e7d9f0}.count{font-size:12px;color:#95829d;margin-top:12px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.toolbar input{flex:1;min-width:150px}.toolbar select{width:auto;min-width:140px}.items{display:grid;gap:9px;margin-top:12px}.item{background:#fcf8fd;border:1px solid #f0e8f2;border-radius:15px;padding:12px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.item h3{margin:0 0 5px;font-size:15px}.item p{margin:0;font-size:12px;color:#8e7b96;white-space:pre-wrap;overflow-wrap:anywhere}.item small{color:#a18da7}.item-actions{display:flex;gap:6px;flex-shrink:0}.item-actions button{padding:7px 9px;font-size:12px}.empty{text-align:center;color:#a08da7;padding:28px 10px;font-size:13px}.formgrid{display:grid;gap:9px}.label{font-size:12px;color:#8e7b96;margin:2px 0 -4px}.status{font-size:12px;color:#8f73a0;min-height:18px;margin-top:8px}.tabs{display:flex;gap:8px;margin:0 0 12px}.tabs button{flex:1}.tabs button.active{background:#d9c6eb}.hidden{display:none!important}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.subjects{grid-template-columns:repeat(2,minmax(0,1fr))}.item{display:block}.item-actions{margin-top:9px}}
+</style></head><body>
+<header><h1>📚 梦幻图书馆</h1><p>把学过的知识、灵感和资料，好好收藏起来。</p></header>
+<main>
+ <div class="bar"><a href="learning_paradise_v4_7_main_city.html">← 返回梦幻主城</a><span class="count">本地保存 · 仅当前浏览器</span></div>
+ <div class="layout">
+  <aside class="card"><h2>📖 科目书架</h2><div class="subjects" id="subjects"></div><p class="count" id="totalCount">0 条收藏</p></aside>
+  <section class="card">
+   <div class="tabs"><button id="notesTab" class="active">📝 我的笔记</button><button id="resourcesTab">🔖 资料收藏</button></div>
+   <div class="toolbar"><input id="search" placeholder="搜索标题、内容或来源…"><select id="filter"><option value="all">全部科目</option></select><button id="add">＋ 新增</button></div>
+   <div id="list" class="items"></div>
+   <div id="editor" class="hidden">
+    <h2 id="editorTitle">新增笔记</h2>
+    <div class="formgrid">
+     <div class="label">标题</div><input id="title" placeholder="给这份内容取个名字">
+     <div class="label">科目</div><select id="subject"></select>
+     <div id="contentLabel" class="label">笔记内容</div><textarea id="content" placeholder="写下重点、解释、例子或自己的理解…"></textarea>
+     <div id="sourceWrap" class="hidden"><div class="label">资料来源 / 链接名称（可选）</div><input id="source" placeholder="例如：老师讲义、课本页数、网站名称"></div>
+     <div class="toolbar"><button class="primary" id="save">保存</button><button id="cancel">取消</button></div>
+    </div>
+   </div>
+   <div class="status" id="status"></div>
+  </section>
+ </div>
+</main>
+<script>
+const subjects=['全部科目','Science','Mathematics','Sejarah','Geography','Bahasa Melayu','English','Chinese','RBT','PSV','PJPK','Pendidikan Moral'];
+let notes=[],resources=[],activeSubject='全部科目',mode='notes',editing=null;
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem('lp_library_v48',JSON.stringify({notes,resources}));count()}
+function count(){$('totalCount').textContent=(notes.length+resources.length)+' 条收藏'}
+function setup(){subjects.slice(1).forEach(s=>{let b=document.createElement('button');b.textContent='📘 '+s;b.onclick=()=>{activeSubject=s;document.querySelectorAll('.subjects button').forEach(x=>x.classList.toggle('active',x.dataset.s===s));$('filter').value=s;render()};b.dataset.s=s;$('subjects').appendChild(b);['filter','subject'].forEach(id=>{let o=document.createElement('option');o.value=s;o.textContent=s;$(id).appendChild(o)})});let all=document.createElement('button');all.textContent='🌈 全部科目';all.dataset.s='全部科目';all.className='active';all.onclick=()=>{activeSubject='全部科目';$('filter').value='all';document.querySelectorAll('.subjects button').forEach(x=>x.classList.toggle('active',x.dataset.s===activeSubject));render()};$('subjects').prepend(all)}
+function current(){return mode==='notes'?notes:resources}
+function render(){let q=$('search').value.trim().toLowerCase(),f=$('filter').value;let arr=current().filter(x=>(f==='all'||x.subject===f)&&(!q||(x.title+' '+x.content+' '+(x.source||'')+' '+x.subject).toLowerCase().includes(q)));$('list').innerHTML='';$('list').classList.remove('hidden');$('editor').classList.add('hidden');if(!arr.length){$('list').innerHTML='<div class="empty">这里还没有内容。点击「＋ 新增」，收藏第一份知识吧！ ✨</div>'}else arr.sort((a,b)=>b.updated-a.updated).forEach(x=>{let el=document.createElement('article');el.className='item';let info=document.createElement('div'),h=document.createElement('h3'),p=document.createElement('p'),sm=document.createElement('small');h.textContent=x.title;p.textContent=x.content;sm.textContent=x.subject+(x.source?' · 来源：'+x.source:'');info.append(h,p,sm);let acts=document.createElement('div');acts.className='item-actions';let edit=document.createElement('button');edit.textContent='编辑';edit.onclick=()=>openEditor(x.id);let del=document.createElement('button');del.textContent='删除';del.className='danger';del.onclick=()=>{if(confirm('确定删除这条收藏吗？')){let a=current();let i=a.findIndex(n=>n.id===x.id);if(i>=0)a.splice(i,1);persist();render()}};acts.append(edit,del);el.append(info,acts);$('list').append(el)});count()}
+function switchMode(m){mode=m;editing=null;$('notesTab').classList.toggle('active',m==='notes');$('resourcesTab').classList.toggle('active',m==='resources');$('add').textContent=m==='notes'?'＋ 新增笔记':'＋ 收藏资料';$('search').value='';render()}
+function openEditor(id=null){editing=id;let x=id?current().find(n=>n.id===id):null;$('editorTitle').textContent=(x?'编辑':'新增')+(mode==='notes'?'笔记':'资料');$('title').value=x?.title||'';$('subject').value=x?.subject||'Science';$('content').value=x?.content||'';$('source').value=x?.source||'';$('contentLabel').textContent=mode==='notes'?'笔记内容':'资料简介 / 内容';$('sourceWrap').classList.toggle('hidden',mode==='notes');$('list').classList.add('hidden');$('editor').classList.remove('hidden');$('status').textContent=''}
+$('notesTab').onclick=()=>switchMode('notes');$('resourcesTab').onclick=()=>switchMode('resources');$('add').onclick=()=>openEditor();$('cancel').onclick=render;$('search').oninput=render;$('filter').onchange=render;
+$('save').onclick=()=>{let title=$('title').value.trim(),content=$('content').value.trim();if(!title){$('status').textContent='请先填写标题。';return}let arr=current(),obj={id:editing||('lp'+Date.now()+Math.random().toString(16).slice(2)),title,subject:$('subject').value,content,source:mode==='resources'?$('source').value.trim():'',updated:Date.now()};let i=arr.findIndex(n=>n.id===editing);if(i>=0)arr[i]=obj;else arr.push(obj);persist();render();$('status').textContent='已保存！下次打开图书馆仍可找到。'};
+try{let d=JSON.parse(localStorage.getItem('lp_library_v48')||'{}');notes=d.notes||[];resources=d.resources||[]}catch(e){}
+setup();count();render();
+</script></body></html>

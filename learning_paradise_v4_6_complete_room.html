@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise · V4.6 完整房间</title>
+<style>
+:root{--ink:#55465e;--muted:#927e98;--pink:#f5dce9;--lav:#e9e1fa;--mint:#dff0e5;--cream:#fffaf2}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font-family:"Segoe UI",system-ui,sans-serif;background:linear-gradient(135deg,#fff3f7,#f0edff)}
+header{text-align:center;padding:22px 14px 8px}h1{margin:0;font-size:clamp(23px,5vw,34px)}header p{margin:7px;color:var(--muted)}
+main{max-width:1100px;margin:auto;padding:12px 15px 34px}.topbar,.actions,.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+button,select{border:0;border-radius:14px;padding:10px 13px;background:white;color:var(--ink);font-weight:650;box-shadow:0 3px 12px #8b70951a;cursor:pointer}button:hover{transform:translateY(-1px)}button.primary{background:#e6d8f2}button:disabled{opacity:.5;cursor:not-allowed}
+.room-wrap{background:#fff9;border:1px solid white;border-radius:28px;padding:10px;box-shadow:0 12px 30px #947c9b1c}
+.room{height:min(62vw,490px);min-height:345px;position:relative;overflow:hidden;border:7px solid white;border-radius:23px;background:linear-gradient(#f7e8ef 0 68%,#d9c6b5 68%)}
+.wall{position:absolute;inset:0 0 32%;background:linear-gradient(90deg,transparent 49.6%,#ffffff40 50%,transparent 50.4%),linear-gradient(#f8eaf0,#f2e2ed)}
+.window{position:absolute;left:7%;top:8%;width:22%;height:41%;border:8px solid white;border-radius:16px;background:linear-gradient(#bce5f0 0 58%,#d7efdc 58%)}.window:after{content:"☁️　☀️";position:absolute;top:12%;left:9%;font-size:clamp(15px,3vw,24px)}
+.rug{position:absolute;left:25%;bottom:3%;width:50%;height:22%;border-radius:50%;background:#f5dce8;border:5px solid #fcecf3}
+.item{position:absolute;z-index:3;font-size:clamp(37px,7vw,69px);line-height:1;cursor:grab;user-select:none;touch-action:none;filter:drop-shadow(0 4px 3px #765b6b22)}.item:active{cursor:grabbing}.item.selected{filter:drop-shadow(0 0 7px #b78acb)}
+#pet{position:absolute;z-index:6;left:44%;top:40%;width:104px;min-height:115px;display:flex;align-items:center;flex-direction:column;cursor:grab;touch-action:none;user-select:none;filter:drop-shadow(0 5px 4px #7d607733)}
+#pet .bubble{font-size:12px;background:white;padding:6px 10px;border-radius:14px;box-shadow:0 3px 9px #7d607722;white-space:nowrap;max-width:180px}
+#pet .face{font-size:clamp(58px,10vw,86px);line-height:1.15;animation:bob 2.2s infinite ease-in-out}
+#pet.sleep .face{animation:none;transform:rotate(12deg)}#pet.study .face{animation:bob 1.1s infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.hint{text-align:center;color:var(--muted);font-size:12px;margin:9px}
+.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:13px;margin-top:14px}.card{background:#ffffffd9;border:1px solid white;border-radius:21px;padding:15px;box-shadow:0 7px 22px #907b9a12}.card h2{font-size:17px;margin:0 0 10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.stat{background:#faf4fb;border-radius:13px;padding:9px;text-align:center;font-size:12px}.stat b{display:block;font-size:19px;margin-top:3px}
+.actions{justify-content:flex-start;margin:10px 0 0}.actions button{background:#f5e8f2}.status{font-size:13px;color:#9873a1;min-height:20px;margin-top:9px}
+.small{font-size:12px;line-height:1.55;color:var(--muted)}.section{margin-top:12px}.inventory{display:flex;gap:8px;flex-wrap:wrap}.inventory button{font-size:20px;padding:8px 12px}.inventory button span{font-size:11px;margin-left:4px}
+.progress{height:8px;background:#eee6f0;border-radius:9px;overflow:hidden;margin-top:6px}.progress i{display:block;height:100%;background:#c9a5d5;width:0}
+.log{max-height:112px;overflow:auto;font-size:12px;color:#88768f;line-height:1.7;background:#faf6fb;border-radius:12px;padding:8px}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.room{min-height:340px}.item{font-size:clamp(35px,9vw,59px)}}
+</style></head>
+<body>
+<header><h1>🏡 我的房间 · 完整生活版</h1><p>Learning Paradise · V4.6 Room Life Complete</p></header>
+<main>
+ <div class="topbar">
+  <select id="petChoice" aria-label="选择伙伴"><option value="🐰">🐰 兔兔</option><option value="🐱">🐱 猫咪</option><option value="🐻">🐻 小熊</option><option value="🦊">🦊 狐狸</option></select>
+  <select id="theme" aria-label="房间主题"><option value="pink">🌸 樱花粉</option><option value="lavender">💜 梦幻紫</option><option value="mint">🌿 薄荷绿</option><option value="cream">🍮 奶油色</option></select>
+  <button id="save" class="primary">💾 保存</button><button id="reset">↩️ 恢复默认</button>
+ </div>
+ <div class="room-wrap"><section class="room" id="room">
+  <div class="wall"></div><div class="window"></div><div class="rug"></div>
+  <div class="item" data-key="bed" data-action="bed" style="left:65%;top:53%" title="点击：睡觉；拖动：移动">🛏️</div>
+  <div class="item" data-key="desk" data-action="desk" style="left:8%;top:59%" title="点击：一起学习；拖动：移动">🪑</div>
+  <div class="item" data-key="plant" data-action="plant" style="left:83%;top:29%" title="点击：欣赏植物；拖动：移动">🪴</div>
+  <div class="item" data-key="toy" data-action="toy" style="left:35%;top:70%" title="点击：玩玩具；拖动：移动">🧸</div>
+  <div id="pet"><div class="bubble" id="bubble">欢迎回家！我们一起布置房间吧！</div><div class="face" id="face">🐰</div></div>
+ </section></div>
+ <div class="hint">🖐️ 拖动家具或伙伴来布置房间；点击家具即可触发专属互动。</div>
+ <div class="layout">
+  <section class="card">
+   <h2>🐾 伙伴状态</h2><div class="stats">
+    <div class="stat">饱腹度<b id="full">80</b><div class="progress"><i id="fullbar"></i></div></div>
+    <div class="stat">心情<b id="mood">80</b><div class="progress"><i id="moodbar"></i></div></div>
+    <div class="stat">精神<b id="energy">80</b><div class="progress"><i id="energybar"></i></div></div>
+   </div>
+   <div class="actions"><button data-act="feed">🍎 喂食</button><button data-act="play">🧩 一起玩</button><button data-act="rest">💤 休息</button><button data-act="chat">💬 聊聊天</button></div>
+   <div class="status" id="status">伙伴已经入住！点家具试试看吧。</div>
+   <div class="section small">伙伴等级：<b id="level">Lv.1</b>　默契值：<b id="bond">0</b>/100</div>
+  </section>
+  <section class="card">
+   <h2>✨ 房间装饰库</h2><p class="small">点击添加装饰，再拖动它到喜欢的位置。点击装饰本身可收起提示。</p>
+   <div class="inventory" id="inventory">
+    <button data-add="🌷">🌷<span>郁金香</span></button><button data-add="🌻">🌻<span>向日葵</span></button><button data-add="💡">💡<span>小夜灯</span></button><button data-add="📚">📚<span>书本</span></button><button data-add="🪟">🪟<span>小窗饰</span></button><button data-add="🎀">🎀<span>蝴蝶结</span></button>
+   </div>
+   <div class="section actions"><button id="removeSelected">移除选中装饰</button><button id="frontSelected">移到最前</button></div>
+   <p class="small">小提示：新增的装饰可以拖动；选中后可移除或置顶。基础家具可移动但不会被移除。</p>
+  </section>
+  <section class="card">
+   <h2>📖 今日相处记录</h2><div class="log" id="log">房间准备就绪。和伙伴互动后，这里会留下记录。</div>
+  </section>
+  <section class="card">
+   <h2>🌈 房间功能说明</h2>
+   <p class="small">🛏️ 床：伙伴休息，恢复精神。<br>🪑 书桌：进入学习状态，增加默契。<br>🧸 玩具：一起玩耍，提升心情。<br>🪴 植物：欣赏植物，放松心情。<br>💬 对话会根据伙伴当前状态回应。</p>
+   <p class="small">数据保存在这台设备的当前浏览器中。此版本为本地原型，不含云端账号同步；不登录不会产生状态惩罚。</p>
+  </section>
+ </div>
+</main>
+<script>
+const $=id=>document.getElementById(id),room=$('room'),pet=$('pet');
+const base={bed:[65,53],desk:[8,59],plant:[83,29],toy:[35,70],pet:[44,40]};
+let positions=JSON.parse(JSON.stringify(base)),stats={full:80,mood:80,energy:80,bond:0,xp:0},decor=[],selected=null,logs=[];
+const clamp=(v)=>Math.max(0,Math.min(100,v));
+function setBubble(t){$('bubble').textContent=t;$('status').textContent=t;logs.unshift('• '+t);logs=logs.slice(0,8);$('log').innerHTML=logs.join('<br>')}
+function render(){['full','mood','energy'].forEach(k=>{$(k).textContent=stats[k];$(k+'bar').style.width=stats[k]+'%'});$('bond').textContent=stats.bond;$('level').textContent='Lv.'+(1+Math.floor(stats.xp/30))}
+function change(k,n){stats[k]=clamp(stats[k]+n)}
+function save(){const data={positions,stats,decor,pet:$('petChoice').value,theme:$('theme').value,logs};localStorage.setItem('lp_v46_complete_room',JSON.stringify(data));$('status').textContent='💾 房间、伙伴和装饰都保存好了！'}
+function applyTheme(){const t=$('theme').value;const colors={pink:['#f7e8ef','#d9c6b5','#f5dce8'],lavender:['#eee8fa','#cfc4df','#e5ddf5'],mint:['#e4f1e8','#c9bda9','#d7eadc'],cream:['#fbf0dc','#d6c4a6','#f2e4c8']}[t];document.querySelector('.wall').style.background=`linear-gradient(90deg,transparent 49.6%,#ffffff40 50%,transparent 50.4%),linear-gradient(${colors[0]},${colors[0]})`;room.style.background=`linear-gradient(${colors[0]} 0 68%,${colors[1]} 68%)`;document.querySelector('.rug').style.background=colors[2]}
+function addItem(emoji,x=47,y=70){const id='d'+Date.now()+Math.random().toString(16).slice(2,5);decor.push({id,emoji,x,y});makeDecor(decor[decor.length-1]);}
+function makeDecor(d){let el=document.querySelector(`[data-decor="${d.id}"]`);if(!el){el=document.createElement('div');el.className='item';el.dataset.decor=d.id;el.textContent=d.emoji;room.appendChild(el);drag(el,'decor:'+d.id)}el.style.left=d.x+'%';el.style.top=d.y+'%';el.addEventListener('click',()=>{selected=d.id;el.classList.add('selected');setBubble('这个装饰摆得真好看！')},{once:true})}
+function findEl(key){return key==='pet'?pet:document.querySelector(`[data-key="${key}"]`)}
+function place(el,p){el.style.left=p[0]+'%';el.style.top=p[1]+'%'}
+function drag(el,key){let s=null;el.addEventListener('pointerdown',e=>{s={x:e.clientX,y:e.clientY,left:parseFloat(el.style.left)||0,top:parseFloat(el.style.top)||0};el.setPointerCapture(e.pointerId);selected=key.startsWith('decor:')?key.slice(6):key});el.addEventListener('pointermove',e=>{if(!s)return;let r=room.getBoundingClientRect(),x=Math.max(0,Math.min(88,s.left+(e.clientX-s.x)/r.width*100)),y=Math.max(0,Math.min(78,s.top+(e.clientY-s.y)/r.height*100));el.style.left=x+'%';el.style.top=y+'%';if(key.startsWith('decor:')){let d=decor.find(a=>a.id===key.slice(6));if(d){d.x=x;d.y=y}}else positions[key]=[x,y]});el.addEventListener('pointerup',()=>s=null);el.addEventListener('pointercancel',()=>s=null)}
+document.querySelectorAll('.item[data-key]').forEach(el=>{drag(el,el.dataset.key);el.addEventListener('click',()=>{if(el.dataset.action)interact(el.dataset.action)})});drag(pet,'pet');
+function interact(a){pet.className='';if(a==='bed'){change('energy',18);pet.classList.add('sleep');setBubble('呼……在软软的床上休息，好舒服呀。💤')}
+if(a==='desk'){change('energy',-5);change('bond',4);stats.xp+=5;pet.classList.add('study');setBubble('我们一起专心学习吧！完成一点点也很棒！📚')}
+if(a==='toy'){change('mood',14);change('energy',-5);change('bond',5);stats.xp+=3;setBubble('耶！这个玩具真好玩！再来一次！🧸')}
+if(a==='plant'){change('mood',7);setBubble('看看这盆绿植，心情都变好啦。🌿')}
+render();save()}
+document.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>{let a=b.dataset.act;if(a==='feed'){change('full',14);change('mood',3);setBubble('谢谢你给我好吃的！🍎')}
+if(a==='play'){change('mood',12);change('energy',-6);change('bond',6);stats.xp+=3;setBubble('和你一起玩是今天最开心的事！🧩')}
+if(a==='rest'){change('energy',15);pet.classList.add('sleep');setBubble('我充好电啦！等下继续陪你。💤')}
+if(a==='chat'){change('mood',5);change('bond',3);let m=stats.energy<30?'你也要记得休息，不要太累啦。':stats.full<30?'我有一点饿啦，可以给我准备点心吗？':'今天有什么小小的开心事想告诉我？我在听哦。';setBubble(m)}
+render();save()}));
+document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{addItem(b.dataset.add);setBubble('新装饰加入房间啦！拖动它摆到喜欢的位置吧。');save()}));
+$('removeSelected').onclick=()=>{if(selected&&selected.startsWith('d')){decor=decor.filter(d=>d.id!==selected);document.querySelector(`[data-decor="${selected}"]`)?.remove();selected=null;save();setBubble('已移除选中的装饰。')}else setBubble('先选中一个新增装饰哦。')};
+$('frontSelected').onclick=()=>{if(selected&&selected.startsWith('d')){document.querySelector(`[data-decor="${selected}"]`)?.style.setProperty('z-index','8');setBubble('装饰已移到最前面！')}else if(selected==='pet'){pet.style.zIndex=9;setBubble('伙伴来到最前面啦！')}else setBubble('先选中一个装饰或伙伴哦。')};
+$('petChoice').onchange=()=>{$('face').textContent=$('petChoice').value;setBubble('新伙伴入住啦！欢迎你！');save()};
+$('theme').onchange=()=>{applyTheme();save()};
+$('save').onclick=save;
+$('reset').onclick=()=>{positions=JSON.parse(JSON.stringify(base));decor=[];room.querySelectorAll('[data-decor]').forEach(e=>e.remove());Object.keys(base).forEach(k=>place(findEl(k),positions[k]));stats={full:80,mood:80,energy:80,bond:0,xp:0};$('petChoice').value='🐰';$('face').textContent='🐰';$('theme').value='pink';applyTheme();render();save();setBubble('房间已经恢复初始布置啦！')};
+function load(){try{let d=JSON.parse(localStorage.getItem('lp_v46_complete_room')||'null');if(!d)return;positions={...base,...d.positions};stats={...stats,...d.stats};decor=d.decor||[];logs=d.logs||[];$('petChoice').value=d.pet||'🐰';$('face').textContent=$('petChoice').value;$('theme').value=d.theme||'pink';Object.keys(positions).forEach(k=>place(findEl(k),positions[k]));decor.forEach(makeDecor);applyTheme();render();if(logs.length)$('log').innerHTML=logs.join('<br>');}catch(e){}}
+load();
+</script></body></html>
